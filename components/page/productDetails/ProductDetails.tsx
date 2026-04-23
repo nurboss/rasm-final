@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -8,67 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 
-import { getProductById } from "@/lib/products";
-import { fetchProductById, hasProductsInSupabase } from "@/lib/publicData";
-import { Product } from "@/lib/products";
-
-interface ProductDetailsProps {
-  id: string;
-}
-
-export default function ProductDetails({ id }: ProductDetailsProps) {
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
+export default function ProductDetails({ product }: any) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-
-  useEffect(() => {
-    const loadProduct = async () => {
-      try {
-        const hasSupabaseData = await hasProductsInSupabase();
-
-        let loadedProduct: Product | null = null;
-        if (hasSupabaseData) {
-          loadedProduct = await fetchProductById(id);
-        }
-
-        // Fall back to hardcoded data if not found in Supabase
-        if (!loadedProduct) {
-          loadedProduct = getProductById(id) || null;
-        }
-
-        setProduct(loadedProduct);
-      } catch (error) {
-        console.error("Error loading product:", error);
-        // Fallback to hardcoded data on error
-        setProduct(getProductById(id) || null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProduct();
-  }, [id]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto py-8">
-          <div className="animate-pulse space-y-4">
-            <div className="h-6 w-32 bg-muted rounded" />
-            <div className="grid gap-10 lg:grid-cols-2">
-              <div className="aspect-[3/4] bg-muted rounded-lg" />
-              <div className="space-y-6">
-                <div className="h-8 w-24 bg-muted rounded" />
-                <div className="h-6 w-full bg-muted rounded" />
-                <div className="h-4 w-2/3 bg-muted rounded" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   if (!product) {
     return (
@@ -105,18 +47,25 @@ export default function ProductDetails({ id }: ProductDetailsProps) {
           {/* Images */}
           <div>
             <div className="aspect-[3/4] overflow-hidden rounded-lg border border-border bg-muted">
-              <Image
+              <img
                 src={product.images[selectedImage]}
                 alt={product.name}
                 width={700}
                 height={900}
                 className="h-full w-full object-cover"
               />
+              {/* <Image
+                src={product.images[selectedImage]}
+                alt={product.name}
+                width={700}
+                height={900}
+                className="h-full w-full object-cover"
+              /> */}
             </div>
 
             {product.images.length > 1 && (
               <div className="mt-4 flex gap-3">
-                {product.images.map((img, i) => (
+                {product.images.map((img: string, i: number) => (
                   <button
                     key={i}
                     onClick={() => setSelectedImage(i)}
@@ -124,7 +73,14 @@ export default function ProductDetails({ id }: ProductDetailsProps) {
                       i === selectedImage ? "border-primary" : "border-border"
                     }`}
                   >
-                    <Image
+                    {/* <Image
+                      src={img}
+                      alt=""
+                      width={100}
+                      height={100}
+                      className="h-full w-full object-cover"
+                    /> */}
+                    <img
                       src={img}
                       alt=""
                       width={100}
@@ -174,7 +130,7 @@ export default function ProductDetails({ id }: ProductDetailsProps) {
               </div>
 
               <div className="mt-3 flex gap-3">
-                {product.sizes.map((size) => (
+                {product.sizes.map((size: string) => (
                   <button
                     key={size}
                     onClick={() => setSelectedSize(size)}
