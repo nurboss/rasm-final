@@ -40,12 +40,12 @@ export async function getProducts(): Promise<Product[]> {
   );
 }
 
-export async function getProduct(id: string): Promise<Product | null> {
+export async function getProduct(slug: string): Promise<Product | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("products")
     .select("*")
-    .eq("slug", id)
+    .eq("slug", slug)
     .maybeSingle();
 
   if (error || !data) return null;
